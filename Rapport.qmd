@@ -78,8 +78,10 @@ Les données Iris ont été collectées par Edgar Anderson [@iris]. Ce sont les 
 #| label: tbl-tabiris
 #| tbl-cap: "Les premières lignes du jeu de données"
 
-dataset<-("Data-Projet-3MIC-2627.txt")
-kable(head(dataset),align = 'c')
+dataset<-read.table("./Data-Projet-3MIC-2627.txt", header=TRUE)
+# knitr::kable(head(dataset))
+summary(dataset)
+
 ```
 
 On retrouve bien que les données sont composées de `r nrow(dataset)` individus, de 4 variables quantitatives et d'une variable qualitative *Species*. Dans la suite, nous notons $Y$ la variable *Species* et $\X$ la matrice composée des 4 autres variables
