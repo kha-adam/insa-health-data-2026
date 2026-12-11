@@ -6,7 +6,7 @@ author:
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
-  html:
+  pdf:
     toc: TRUE
     toc_depth: 2
     number-sections: true
@@ -93,7 +93,9 @@ $$
 
 Nous faisons ici quelques statistiques descriptives pour prendre en main les données. 
 
-### Les 3 variables qualitatives 
+### Analyse unidimensionelle
+
+#### Les 3 variables qualitatives 
 
 Nous commençons par les variables qualitatives *Gender*, *Family_history* et *Heart_Disease_Risk*. La @fig-quali nous permet de contrôler que nous avons bien $50$ individus par espèce. 
 
@@ -109,9 +111,17 @@ g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()
 grid.arrange(g1,g2,g3, ncol=3)
 ```
 
-### Les 12 variables quantitatives
+#### Les 12 variables quantitatives
 
 Nous nous intéressons maintenant aux 4 variables quantitatives (matrice $X$). La @fig-corrplot  montre les corrélations entre les 4 variables. On peut remarquer que la largeur et la longuer des pétales sont fortement corrélées positivement, ce n'est pas le cas pour les sépales. 
+
+### Analyse bidimensionelle
+
+#### Qualitatif-qualitatif (à renommer) :
+
+#### Quantitatif-quantitatif (à renommer) :
+
+#### Qualitatif-quantitatif (à renommer) :
 
 ```{r}
 #| echo: false
@@ -123,6 +133,7 @@ corrplot(cor(iris[,-5]), method="ellipse")
 
 A l'aide de la librairie `FactoMineR`, on met en place une ACP. On représente en @fig-ACP les individus projetés sur le premier plan factoriel, la couleur correspondant à l'espèce ainsi que les corrélations des variables quantitatives initiales avec les deux premières composantes principales. 
 
+### Analyse en composantes principales
 
 ```{r}
 #| fig-height: 5
@@ -152,7 +163,8 @@ ggplot(iris,aes(x=Species,y=Sepal.Width)) +
   geom_dotplot(binaxis='y', stackdir='center', dotsize=0.5)
 ```
 
-## Analyse en composantes principales
-## Clusturing
+## Clustering
+
 # References
 
+*Cathy Maugis-Rabusseau, 2026, Data Project.*
