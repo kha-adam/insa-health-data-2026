@@ -65,7 +65,7 @@ Pour citer une Figure, une table, ... dans le texte, il faut préciser l'option 
 
 ```{r}
 #| echo: false
-#| label: tbl-tabiris
+#| label: tbl-tabhealth
 #| tbl-cap: "Un overview du jeu de données"
 
 dataset<-read.table("./Data-Projet-3MIC-2627.txt", header=TRUE, stringsAsFactors = TRUE)
@@ -95,12 +95,12 @@ Nous faisons ici quelques statistiques descriptives pour prendre en main les don
 
 ### Les 3 variables qualitatives 
 
-Nous commençons par la variable *Species* (vecteur $Y$) qui est une variable qualitative. La @fig-species nous permet de contrôler que nous avons bien $50$ individus par espèce. 
+Nous commençons par les variables qualitatives *Gender*, *Family_history* et *Heart_Disease_Risk*. La @fig-quali nous permet de contrôler que nous avons bien $50$ individus par espèce. 
 
 ```{r} 
 #| echo: false
-#| fig-cap: "Barplot de la variable Species"
-#| label: fig-species
+#| fig-cap: "Barplot des variables qualitatives"
+#| label: fig-quali
 #| fig-height: 2
 
 g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()

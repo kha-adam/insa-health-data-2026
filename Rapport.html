@@ -187,12 +187,12 @@ window.Quarto = {
 <section id="récupération-des-données" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="récupération-des-données"><span class="header-section-number">2.1</span> Récupération des données</h2>
 <p><em>On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d’analyser le risque de développement de maladies cardiovasculaires.</em></p>
-<div id="tbl-tabiris" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<div id="tbl-tabhealth" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tabiris-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tabhealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table&nbsp;1: Un overview du jeu de données
 </figcaption>
-<div aria-describedby="tbl-tabiris-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div aria-describedby="tbl-tabhealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-stdout">
 <pre><code>      Age           Gender       Height_cm          BMI         Systolic_BP   
  Min.   :25.00   Female:1213   Min.   :139.8   Min.   :17.70   Min.   :108.0  
@@ -230,16 +230,16 @@ Table&nbsp;1: Un overview du jeu de données
 <p>Nous faisons ici quelques statistiques descriptives pour prendre en main les données.</p>
 <section id="les-3-variables-qualitatives" class="level3" data-number="2.2.1">
 <h3 data-number="2.2.1" class="anchored" data-anchor-id="les-3-variables-qualitatives"><span class="header-section-number">2.2.1</span> Les 3 variables qualitatives</h3>
-<p>Nous commençons par la variable <em>Species</em> (vecteur <span class="math inline">\(Y\)</span>) qui est une variable qualitative. La <a href="#fig-species" class="quarto-xref">Figure&nbsp;1</a> nous permet de contrôler que nous avons bien <span class="math inline">\(50\)</span> individus par espèce.</p>
+<p>Nous commençons par les variables qualitatives <em>Gender</em>, <em>Family_history</em> et <em>Heart_Disease_Risk</em>. La <a href="#fig-quali" class="quarto-xref">Figure&nbsp;1</a> nous permet de contrôler que nous avons bien <span class="math inline">\(50\)</span> individus par espèce.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="fig-species" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-quali" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-species-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="Rapport_files/figure-html/fig-species-1.png" class="img-fluid figure-img" width="672">
+<div aria-describedby="fig-quali-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Rapport_files/figure-html/fig-quali-1.png" class="img-fluid figure-img" width="672">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-species-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Barplot de la variable Species
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-quali-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Barplot des variables qualitatives
 </figcaption>
 </figure>
 </div>
