@@ -103,9 +103,10 @@ Nous commençons par la variable *Species* (vecteur $Y$) qui est une variable qu
 #| label: fig-species
 #| fig-height: 2
 
-ggplot(dataset,aes(x=Gender))+ geom_bar()
-ggplot(dataset,aes(x=Family_History))+ geom_bar()
-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()
+g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()
+g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()
+g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()
+grid.arrange(g1,g2,g3, ncol=3)
 ```
 
 ### Les 12 variables quantitatives
