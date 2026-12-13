@@ -6,13 +6,13 @@ author:
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
-  pdf:
+  html:
     toc: TRUE
     toc_depth: 2
     number-sections: true
-    header-includes:
-    - \usepackage{color}
-    - \newcommand{\X}{\mathbf{X}}
+    #header-includes:
+    #- \usepackage{color}
+    #- \newcommand{\X}{\mathbf{X}}
 execute: 
   warning: false
   message: false
@@ -61,20 +61,21 @@ Pour citer une Figure, une table, ... dans le texte, il faut préciser l'option 
 
 ## Récupération des données 
 
-*On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d'analyser le risque de développement de maladies cardiovasculaires.* 
+On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d'analyser le risque de développement de maladies cardiovasculaires.
 
 ```{r}
 #| echo: false
 #| label: tbl-tabhealth
-#| tbl-cap: "Un overview du jeu de données"
+#| tbl-cap: "Une vue globale sur le jeu de données"
 
 dataset<-read.table("./Data-Projet-3MIC-2627.txt", header=TRUE, stringsAsFactors = TRUE)
 # dataset$Gender<-as.factor(dataset$Gender)
 dataset$Gender <- factor(dataset$Gender, levels = c(0, 1), labels = c("Female", "Male"))
 dataset$Family_History <- factor(dataset$Family_History, levels = c(0, 1), labels = c("No", "Yes"))
-dataset$Heart_Disease_Risk <- factor(dataset$Heart_Disease_Risk, levels = c(0, 1), labels = c("No", "Yes"))
+dataset$Heart_Disease_Risk <- factor(dataset$Heart_Disease_Risk, levels = c(0, 1), labels = c("Low", "High"))
 dataset$Physical_Activity_Level <- factor(dataset$Physical_Activity_Level, levels = c(0, 1, 2, 3), labels = c("Zero", "One", "Two", "Three"))
 summary(dataset)
+dim(dataset)
 ```
 
 
@@ -83,7 +84,7 @@ summary(dataset)
 (Description du jeu de données au global ici)
 
 
-Les données sont composées de `r nrow(dataset)` individus, de 12 variables quantitatives et de 3 variables qualitatives *Gender*, *Family_History* et *Heart_Disease_Risk*. Dans la suite, nous notons $Y$ la variable *Species* et $\X$ la matrice composée des 4 autres variables
+Les données sont composées de `r nrow(dataset)` individus, de 8 variables quantitatives et de 4 variables qualitatives *Gender*, *Family_History* et *Heart_Disease_Risk*. Dans la suite, nous notons $X$ la matrice composée des variables quantitatives.
 
 $$
 \textcolor{blue}{\X=\left(X_{ij}\right)_{i\in\{1,\ldots,150\},\ j\in\{1,\ldots,4\}}}.
@@ -91,27 +92,80 @@ $$
 
 ## Statistiques descriptives
 
-Nous faisons ici quelques statistiques descriptives pour prendre en main les données. 
+Analysons, dans un premier temps, le jeu de données avec quelques statistiques descriptives. 
 
 ### Analyse unidimensionelle
 
-#### Les 3 variables qualitatives 
+#### Les 4 variables qualitatives 
 
-Nous commençons par les variables qualitatives *Gender*, *Family_history* et *Heart_Disease_Risk*. La @fig-quali nous permet de contrôler que nous avons bien $50$ individus par espèce. 
+Nous commençons par étudier les variables qualitatives : *Gender*, *Family_history*, *Heart_Disease_Risk* et *Physical_Activity_Level*. 
 
 ```{r} 
 #| echo: false
+#| message: false 
 #| fig-cap: "Barplot des variables qualitatives"
 #| label: fig-quali
-#| fig-height: 2
+#| fig-height: 6
 
 g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()
 g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()
 g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()
-grid.arrange(g1,g2,g3, ncol=3)
+g4<-ggplot(dataset,aes(x=Physical_Activity_Level))+ geom_bar()
+grid.arrange(g1,g2,g3,g4, ncol=2, nrow=2)
+
 ```
 
-#### Les 12 variables quantitatives
+
+```{r}
+#| echo: false
+#| message: false
+
+df <- data.frame(modalité = levels(dataset$Gender),
+                 effectif = as.vector(table(dataset$Gender)),
+                 fréquence = as.vector(table(dataset$Gender))/nrow(dataset))
+knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Gender**")
+```
+  Gender est une variable nominale, composée de deux modalités homme et femme. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus homme que femme (53% contre 47%).
+
+
+```{r}
+#| echo: false
+#| message: false
+
+df <- data.frame(modalité = levels(dataset$Family_History),
+                 effectif = as.vector(table(dataset$Family_History)),
+                 fréquence = as.vector(table(dataset$Family_History))/nrow(dataset))
+knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Family History**")
+```
+  Family history est une variable nominale, composée de deux modalités oui et non. Cette variable permet de répondre à la question "L'individus a-t-il des antécédents familiaux de maladies cardiaques ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a beaucoup d'individus ayant des antécédents familiaux (85% contre 15%).
+
+
+```{r}
+#| echo: false
+#| message: false
+
+df <- data.frame(modalité = levels(dataset$Heart_Disease_Risk),
+                 effectif = as.vector(table(dataset$Heart_Disease_Risk)),
+                 fréquence = as.vector(table(dataset$Heart_Disease_Risk))/nrow(dataset))
+knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Heart Disease Risk**")
+```
+  Heart Disease Risk est une variable nominale, composée de deux modalités faible et élevée. Cette variable permet de répondre à la question "L'individus a-t-il un grand risque d'avoir un accident cardiaque ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus ayant un risque faible (53% contre 47%).
+
+
+```{r}
+#| echo: false
+#| message: false
+
+df <- data.frame(modalité = levels(dataset$Physical_Activity_Level),
+                 effectif = as.vector(table(dataset$Physical_Activity_Level)),
+                 fréquence = as.vector(table(dataset$Physical_Activity_Level))/nrow(dataset),
+                 fréquence_cumulée = cumsum(as.vector(table(dataset$Physical_Activity_Level)))/nrow(dataset) )
+knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Physical Activity Level**")
+```
+  Physical level activity est une variable ordinale, en effet 0 < 1 < 2 < 3. Elle permet d'ordonner les pratiques physique de chaque individus. Dans le jeu de donnée, nous pouvons remarquer qu'il y a une majorité d'individus ayant une activité physique à 1 (40%) et une petite minorité qui ont une pratique intensive (10%).
+
+
+#### Les 8 variables quantitatives
 
 Nous nous intéressons maintenant aux 4 variables quantitatives (matrice $X$). La @fig-corrplot  montre les corrélations entre les 4 variables. On peut remarquer que la largeur et la longuer des pétales sont fortement corrélées positivement, ce n'est pas le cas pour les sépales. 
 
@@ -144,9 +198,9 @@ A l'aide de la librairie `FactoMineR`, on met en place une ACP. On représente e
 #|   - "Projection des individus dans le premier plan factoriel"
 #|   - "Corrélation entre les variables et les deux premières composantes principales"
 respca=PCA(iris,quali.sup=5,graph=F)
-fviz_pca_ind(respca,label="none",habillage=5)+
-  theme(legend.position="bottom")
-fviz_pca_var(respca) 
+#fviz_pca_ind(respca,label="none",habillage=5)+
+#  theme(legend.position="bottom")
+#fviz_pca_var(respca) 
 ```
 
 On peut remarquer que les *Setosa* se distinguent des deux autres espèces principalement par la largeur de leur sépales. On peut appuyer ce point à l'aide de la @fig-violin.

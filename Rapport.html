@@ -8,7 +8,7 @@
 
 <meta name="author" content="KHALLOUFI Adam">
 <meta name="author" content="Peransin Lorène">
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>Risque de maladies cardiovasculaires</title>
 <style>
@@ -26,41 +26,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -74,9 +39,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="Rapport_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="Rapport_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="Rapport_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="Rapport_files/libs/bootstrap/bootstrap-d4fa648f65174b7ae99a05fce5446ede.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-</head><body class="quarto-light">\usepackage{color}
-\newcommand{\X}{\mathbf{X}}
+<link href="Rapport_files/libs/bootstrap/bootstrap-6bef0fc46f7d38e3c7f4a626428dfb53.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -108,9 +71,9 @@ window.Quarto = {
 };
 </script>
 
+</head>
 
-
-
+<body class="quarto-light">
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
@@ -126,10 +89,9 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#analyse-unidimensionelle" id="toc-analyse-unidimensionelle" class="nav-link" data-scroll-target="#analyse-unidimensionelle"><span class="header-section-number">2.2.1</span> Analyse unidimensionelle</a></li>
   <li><a href="#analyse-bidimensionelle" id="toc-analyse-bidimensionelle" class="nav-link" data-scroll-target="#analyse-bidimensionelle"><span class="header-section-number">2.2.2</span> Analyse bidimensionelle</a></li>
-  <li><a href="#acp" id="toc-acp" class="nav-link" data-scroll-target="#acp"><span class="header-section-number">2.2.3</span> ACP</a></li>
+  <li><a href="#analyse-en-composantes-principales" id="toc-analyse-en-composantes-principales" class="nav-link" data-scroll-target="#analyse-en-composantes-principales"><span class="header-section-number">2.2.3</span> Analyse en composantes principales</a></li>
   </ul></li>
-  <li><a href="#analyse-en-composantes-principales" id="toc-analyse-en-composantes-principales" class="nav-link" data-scroll-target="#analyse-en-composantes-principales"><span class="header-section-number">2.3</span> Analyse en composantes principales</a></li>
-  <li><a href="#clusturing" id="toc-clusturing" class="nav-link" data-scroll-target="#clusturing"><span class="header-section-number">2.4</span> Clusturing</a></li>
+  <li><a href="#clustering" id="toc-clustering" class="nav-link" data-scroll-target="#clustering"><span class="header-section-number">2.3</span> Clustering</a></li>
   </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">3</span> References</a></li>
   </ul>
@@ -157,7 +119,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 13, 2026</p>
     </div>
   </div>
   
@@ -183,11 +145,11 @@ window.Quarto = {
 <h1 data-number="2"><span class="header-section-number">2</span> Etude du risque de développement de maladies cardiovasculaires</h1>
 <section id="récupération-des-données" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="récupération-des-données"><span class="header-section-number">2.1</span> Récupération des données</h2>
-<p><em>On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d’analyser le risque de développement de maladies cardiovasculaires.</em></p>
+<p>On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d’analyser le risque de développement de maladies cardiovasculaires.</p>
 <div id="tbl-tabhealth" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tabhealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Un overview du jeu de données
+Table&nbsp;1: Une vue globale sur le jeu de données
 </figcaption>
 <div aria-describedby="tbl-tabhealth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-stdout">
@@ -206,30 +168,33 @@ Table&nbsp;1: Un overview du jeu de données
  3rd Qu.: 97.00   3rd Qu.:152.0   3rd Qu.:47      3rd Qu.:108.00     
  Max.   :116.00   Max.   :192.0   Max.   :61      Max.   :149.00     
  Physical_Activity_Level Family_History Heart_Disease_Risk
- Zero : 522              No :2176       No :1355          
- One  :1034              Yes: 396       Yes:1217          
+ Zero : 522              No :2176       Low :1355         
+ One  :1034              Yes: 396       High:1217         
  Two  : 765                                               
  Three: 251                                               
                                                           
                                                           </code></pre>
 </div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2572   12</code></pre>
+</div>
 </div>
 </figure>
 </div>
 <p>(Description du jeu de données au global ici)</p>
-<p>Les données sont composées de 2572 individus, de 12 variables quantitatives et de 3 variables qualitatives <em>Gender</em>, <em>Family_History</em> et <em>Heart_Disease_Risk</em>. Dans la suite, nous notons <span class="math inline">\(Y\)</span> la variable <em>Species</em> et <span class="math inline">\(\X\)</span> la matrice composée des 4 autres variables</p>
+<p>Les données sont composées de 2572 individus, de 8 variables quantitatives et de 4 variables qualitatives <em>Gender</em>, <em>Family_History</em> et <em>Heart_Disease_Risk</em>. Dans la suite, nous notons <span class="math inline">\(X\)</span> la matrice composée des variables quantitatives.</p>
 <p><span class="math display">\[
 \textcolor{blue}{\X=\left(X_{ij}\right)_{i\in\{1,\ldots,150\},\ j\in\{1,\ldots,4\}}}.
 \]</span></p>
 </section>
 <section id="statistiques-descriptives" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="statistiques-descriptives"><span class="header-section-number">2.2</span> Statistiques descriptives</h2>
-<p>Nous faisons ici quelques statistiques descriptives pour prendre en main les données.</p>
+<p>Analysons, dans un premier temps, le jeu de données avec quelques statistiques descriptives.</p>
 <section id="analyse-unidimensionelle" class="level3" data-number="2.2.1">
 <h3 data-number="2.2.1" class="anchored" data-anchor-id="analyse-unidimensionelle"><span class="header-section-number">2.2.1</span> Analyse unidimensionelle</h3>
-<section id="les-3-variables-qualitatives" class="level4" data-number="2.2.1.1">
-<h4 data-number="2.2.1.1" class="anchored" data-anchor-id="les-3-variables-qualitatives"><span class="header-section-number">2.2.1.1</span> Les 3 variables qualitatives</h4>
-<p>Nous commençons par les variables qualitatives <em>Gender</em>, <em>Family_history</em> et <em>Heart_Disease_Risk</em>. La <a href="#fig-quali" class="quarto-xref">Figure&nbsp;1</a> nous permet de contrôler que nous avons bien <span class="math inline">\(50\)</span> individus par espèce.</p>
+<section id="les-4-variables-qualitatives" class="level4" data-number="2.2.1.1">
+<h4 data-number="2.2.1.1" class="anchored" data-anchor-id="les-4-variables-qualitatives"><span class="header-section-number">2.2.1.1</span> Les 4 variables qualitatives</h4>
+<p>Nous commençons par étudier les variables qualitatives : <em>Gender</em>, <em>Family_history</em>, <em>Heart_Disease_Risk</em> et <em>Physical_Activity_Level</em>.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-quali" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -244,10 +209,145 @@ Figure&nbsp;1: Barplot des variables qualitatives
 </div>
 </div>
 </div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption><strong>Description de la variable Gender</strong></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">modalité</th>
+<th style="text-align: right;">effectif</th>
+<th style="text-align: right;">fréquence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1213</td>
+<td style="text-align: right;">0.47</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">1359</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Gender est une variable nominale, composée de deux modalités homme et femme. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d’individus homme que femme (53% contre 47%).</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption><strong>Description de la variable Family History</strong></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">modalité</th>
+<th style="text-align: right;">effectif</th>
+<th style="text-align: right;">fréquence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">2176</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">396</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Family history est une variable nominale, composée de deux modalités oui et non. Cette variable permet de répondre à la question “L’individus a-t-il des antécédents familiaux de maladies cardiaques ?” pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a beaucoup d’individus ayant des antécédents familiaux (85% contre 15%).</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption><strong>Description de la variable Heart Disease Risk</strong></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">modalité</th>
+<th style="text-align: right;">effectif</th>
+<th style="text-align: right;">fréquence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Low</td>
+<td style="text-align: right;">1355</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">High</td>
+<td style="text-align: right;">1217</td>
+<td style="text-align: right;">0.47</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Heart Disease Risk est une variable nominale, composée de deux modalités faible et élevée. Cette variable permet de répondre à la question “L’individus a-t-il un grand risque d’avoir un accident cardiaque ?” pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d’individus ayant un risque faible (53% contre 47%).</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption><strong>Description de la variable Physical Activity Level</strong></caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">modalité</th>
+<th style="text-align: right;">effectif</th>
+<th style="text-align: right;">fréquence</th>
+<th style="text-align: right;">fréquence_cumulée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Zero</td>
+<td style="text-align: right;">522</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One</td>
+<td style="text-align: right;">1034</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Two</td>
+<td style="text-align: right;">765</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Three</td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Physical level activity est une variable ordinale, en effet 0 &lt; 1 &lt; 2 &lt; 3. Elle permet d’ordonner les pratiques physique de chaque individus. Dans le jeu de donnée, nous pouvons remarquer qu’il y a une majorité d’individus ayant une activité physique à 1 (40%) et une petite minorité qui ont une pratique intensive (10%).</p>
 </section>
-<section id="les-12-variables-quantitatives" class="level4" data-number="2.2.1.2">
-<h4 data-number="2.2.1.2" class="anchored" data-anchor-id="les-12-variables-quantitatives"><span class="header-section-number">2.2.1.2</span> Les 12 variables quantitatives</h4>
+<section id="les-8-variables-quantitatives" class="level4" data-number="2.2.1.2">
+<h4 data-number="2.2.1.2" class="anchored" data-anchor-id="les-8-variables-quantitatives"><span class="header-section-number">2.2.1.2</span> Les 8 variables quantitatives</h4>
 <p>Nous nous intéressons maintenant aux 4 variables quantitatives (matrice <span class="math inline">\(X\)</span>). La <a href="#fig-corrplot" class="quarto-xref">Figure&nbsp;2</a> montre les corrélations entre les 4 variables. On peut remarquer que la largeur et la longuer des pétales sont fortement corrélées positivement, ce n’est pas le cas pour les sépales.</p>
+</section>
+</section>
+<section id="analyse-bidimensionelle" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="analyse-bidimensionelle"><span class="header-section-number">2.2.2</span> Analyse bidimensionelle</h3>
+<section id="qualitatif-qualitatif-à-renommer" class="level4" data-number="2.2.2.1">
+<h4 data-number="2.2.2.1" class="anchored" data-anchor-id="qualitatif-qualitatif-à-renommer"><span class="header-section-number">2.2.2.1</span> Qualitatif-qualitatif (à renommer) :</h4>
+</section>
+<section id="quantitatif-quantitatif-à-renommer" class="level4" data-number="2.2.2.2">
+<h4 data-number="2.2.2.2" class="anchored" data-anchor-id="quantitatif-quantitatif-à-renommer"><span class="header-section-number">2.2.2.2</span> Quantitatif-quantitatif (à renommer) :</h4>
+</section>
+<section id="qualitatif-quantitatif-à-renommer" class="level4" data-number="2.2.2.3">
+<h4 data-number="2.2.2.3" class="anchored" data-anchor-id="qualitatif-quantitatif-à-renommer"><span class="header-section-number">2.2.2.3</span> Qualitatif-quantitatif (à renommer) :</h4>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-corrplot" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -262,53 +362,11 @@ Figure&nbsp;2: Matrice des corrélations entre les 4 variables quantitatives
 </div>
 </div>
 </div>
-</section>
-</section>
-<section id="analyse-bidimensionelle" class="level3" data-number="2.2.2">
-<h3 data-number="2.2.2" class="anchored" data-anchor-id="analyse-bidimensionelle"><span class="header-section-number">2.2.2</span> Analyse bidimensionelle</h3>
 <p>A l’aide de la librairie <code>FactoMineR</code>, on met en place une ACP. On représente en <a href="#fig-ACP" class="quarto-xref">Figure&nbsp;3</a> les individus projetés sur le premier plan factoriel, la couleur correspondant à l’espèce ainsi que les corrélations des variables quantitatives initiales avec les deux premières composantes principales.</p>
 </section>
-<section id="acp" class="level3" data-number="2.2.3">
-<h3 data-number="2.2.3" class="anchored" data-anchor-id="acp"><span class="header-section-number">2.2.3</span> ACP</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>respca<span class="ot">=</span><span class="fu">PCA</span>(iris,<span class="at">quali.sup=</span><span class="dv">5</span>,<span class="at">graph=</span>F)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(respca,<span class="at">label=</span><span class="st">"none"</span>,<span class="at">habillage=</span><span class="dv">5</span>)<span class="sc">+</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"bottom"</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_var</span>(respca) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="fig-ACP" class="quarto-layout-panel">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ACP-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="quarto-layout-row">
-<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-ACP" style="flex-basis: 50.0%;justify-content: flex-start;">
-<div id="fig-ACP-1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-ACP-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="Rapport_files/figure-html/fig-ACP-1.png" class="img-fluid figure-img" data-ref-parent="fig-ACP" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-ACP-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a) Projection des individus dans le premier plan factoriel
-</figcaption>
-</figure>
-</div>
-</div>
-<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-ACP" style="flex-basis: 50.0%;justify-content: flex-start;">
-<div id="fig-ACP-2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-subfloat-fig figure">
-<div aria-describedby="fig-ACP-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="Rapport_files/figure-html/fig-ACP-2.png" class="img-fluid figure-img" data-ref-parent="fig-ACP" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-ACP-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b) Corrélation entre les variables et les deux premières composantes principales
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ACP-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Résultats de l’ACP
-</figcaption>
-</figure>
-</div>
+</section>
+<section id="analyse-en-composantes-principales" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="analyse-en-composantes-principales"><span class="header-section-number">2.2.3</span> Analyse en composantes principales</h3>
 <p>On peut remarquer que les <em>Setosa</em> se distinguent des deux autres espèces principalement par la largeur de leur sépales. On peut appuyer ce point à l’aide de la <a href="#fig-violin" class="quarto-xref">Figure&nbsp;4</a>.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -326,16 +384,13 @@ Figure&nbsp;4: Violin plots de la largeur des sépales pour chaque espèce
 </div>
 </section>
 </section>
-<section id="analyse-en-composantes-principales" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="analyse-en-composantes-principales"><span class="header-section-number">2.3</span> Analyse en composantes principales</h2>
-</section>
-<section id="clusturing" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="clusturing"><span class="header-section-number">2.4</span> Clusturing</h2>
+<section id="clustering" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="clustering"><span class="header-section-number">2.3</span> Clustering</h2>
 </section>
 </section>
 <section id="references" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> References</h1>
-<p>Cathy Maugis-Rabusseau, 2026, Data Project.</p>
+<p><em>Cathy Maugis-Rabusseau, 2026, Data Project.</em></p>
 </section>
 
 </main>
