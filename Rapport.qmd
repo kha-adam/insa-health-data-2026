@@ -6,16 +6,17 @@ author:
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
-  html:
+  pdf:
     toc: TRUE
     toc_depth: 2
     number-sections: true
-    #header-includes:
-    #- \usepackage{color}
-    #- \newcommand{\X}{\mathbf{X}}
+    header-includes:
+    - \usepackage{color}
+    - \newcommand{\X}{\mathbf{X}}
 execute: 
   warning: false
   message: false
+  cache: true
 ---
 
 ```{r} 
@@ -203,11 +204,12 @@ Nous faisons maintenant une ACP centrée réduite sur les données vu la dispari
 #|   - "Projection des individus dans le premier plan factoriel"
 respca <- PCA(dataset, quali.sup = c(2, 10, 11, 12), graph = FALSE)
 knitr::kable(round(respca$eig[, 2, drop = FALSE], 2), col.names = "Variance (%)")
-fviz_pca_var(respca, axes = c(1, 2))
-fviz_pca_var(respca, axes = c(1, 3))
-fviz_pca_ind(respca, axes = c(1, 2), select.ind = list(cos2 = 0.9), label = "none",habillage = c(2, 12), geom = "point") + 
+fviz_pca_var(respca, axes = c(1, 2), repel = TRUE)
+fviz_pca_var(respca, axes = c(2, 3), repel = TRUE)
+fviz_pca_ind(respca, axes = c(1, 2), label = "none",habillage = c(2, 12), geom = "point") + 
   theme(legend.position = "bottom")
-fviz_pca_ind(respca, axes = c(1, 3), label = "none",select.ind = list(cos2 = 0.9), habillage = c(2, 12), geom = "point") + 
+fviz_pca_ind(respca, axes = c(2, 3), label = "none"
+             , habillage = c(2, 12), geom = "point") + 
   theme(legend.position = "bottom")
 
 ```
