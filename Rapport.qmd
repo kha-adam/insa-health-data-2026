@@ -6,7 +6,7 @@ author:
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
-  pdf:
+  html:
     toc: TRUE
     toc_depth: 2
     number-sections: true
@@ -106,13 +106,13 @@ Nous commençons par étudier les variables qualitatives : *Gender*, *Family_his
 #| message: false 
 #| fig-cap: "Barplot des variables qualitatives"
 #| label: fig-quali
-#| fig-height: 6
+#| fig-height: 3
 
 g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()
 g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()
 g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()
 g4<-ggplot(dataset,aes(x=Physical_Activity_Level))+ geom_bar()
-grid.arrange(g1,g2,g3,g4, ncol=2, nrow=2)
+grid.arrange(g1,g2,g3,g4, ncol=4)
 
 ```
 
@@ -168,7 +168,44 @@ knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable 
 
 #### Les 8 variables quantitatives
 
-Nous nous intéressons maintenant aux 4 variables quantitatives (matrice $X$). La @fig-corrplot  montre les corrélations entre les 4 variables. On peut remarquer que la largeur et la longuer des pétales sont fortement corrélées positivement, ce n'est pas le cas pour les sépales. 
+Nous nous intéressons maintenant aux 8 variables quantitatives. 
+
+```{r}
+g1 <- ggplot(dataset,aes(x=BMI))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("BMI")
+g2 <- ggplot(dataset,aes(x=Age))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Age")
+g3 <- ggplot(dataset,aes(x=Height_cm))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("height")
+g4 <- ggplot(dataset,aes(x=Systolic_BP))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Systolic BP")
+g5 <- ggplot(dataset,aes(x=Diastolic_BP))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Diastolic_BP")
+g6 <- ggplot(dataset,aes(x=Cholesterol_LDL))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Cholesterol LDL")
+g7 <- ggplot(dataset,aes(x=Cholesterol_HDL))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Cholesterol HDL")
+g8 <- ggplot(dataset,aes(x=Fasting_Blood_Sugar))+
+  geom_histogram(bins=15,color="black", fill="white")+
+  ggtitle("Histo. des effectifs")+
+  ylab("Density")+xlab("Fasting Blood Sugar")
+grid.arrange(g1,g2,g3,g4,g5,g6,g7,g8, ncol=4, nrow=2)
+```
+
 
 ### Analyse bidimensionelle
 
