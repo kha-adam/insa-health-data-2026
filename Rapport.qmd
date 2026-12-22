@@ -6,10 +6,11 @@ author:
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
-  html:
+  pdf:
     toc: TRUE
     toc_depth: 2
     number-sections: true
+    fig-pos: "H"
     header-includes:
     - \usepackage{color}
     - \newcommand{\X}{\mathbf{X}}
@@ -36,6 +37,7 @@ library(reshape2)
 # Introduction
 
 Nous introduisons les données après avoir fini:)
+definir RMC pour risque de maladie cardiovasculaire
 
 Quelques trucs à garder pour la fin
   + ajouter une table des matières avec l'option `toc` 
@@ -106,7 +108,8 @@ Nous commençons par étudier les variables qualitatives : *Gender*, *Family_his
 #| message: false 
 #| fig-cap: "Barplot des variables qualitatives"
 #| label: fig-quali
-#| fig-height: 3
+#| fig-height: 2
+#| fig-width: 6
 
 g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()
 g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()
@@ -171,6 +174,8 @@ knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable 
 Nous nous intéressons maintenant aux 8 variables quantitatives. 
 
 ```{r}
+#| echo: false
+#| message: false
 g1 <- ggplot(dataset,aes(x=BMI))+
   geom_histogram(bins=15,color="black", fill="white")+
   ggtitle("Histo. des effectifs")+
@@ -219,8 +224,9 @@ grid.arrange(g1,g2,g3,g4,g5,g6,g7,g8, ncol=4, nrow=2)
 #| echo: false
 #| label: fig-corrplot
 #| fig-cap: "Matrice des corrélations entre les 4 variables quantitatives"
-#| fig-height: 3
-corrplot(cor(iris[,-5]), method="ellipse")
+#| fig-height: 5
+#| fig-width: 5
+corrplot(cor(dataset[,-c(2,10,11,12)]), method="ellipse")
 ```
 
 A l'aide de la librairie `FactoMineR`, on met en place une ACP. On représente en @fig-ACP les individus projetés sur le premier plan factoriel, la couleur correspondant à l'espèce ainsi que les corrélations des variables quantitatives initiales avec les deux premières composantes principales. 
@@ -228,30 +234,53 @@ A l'aide de la librairie `FactoMineR`, on met en place une ACP. On représente e
 ### Analyse en composantes principales
 
 Nous faisons maintenant une ACP centrée réduite sur les données vu la disparité entre les variances de chaque variable et nous obtenons les résultats suivants.
-
 ```{r}
 #| echo: false
-#| fig-height: 5
-#| layout-ncol: 2
-#| label: fig-ACP
-#| fig-cap: Résultats de l'ACP
-#| fig-subcap: 
-#|   - "Quantité d'information dans chaque composante principale"
-#|   - "Corrélation entre les variables et les deux premières composantes principales"
-#|   - "Projection des individus dans le premier plan factoriel"
+#| message: false
+#| warning: false
+#| label: fig-ACP2
+#| fig-cap: "Mise en place de l'ACP"
+#| fig-subcap:
+#|   - "Quantité d'information des composantes principales"
+#|   - "Cercle des corrélations des axes 1 et 2"
+#|   - "Cercle des corrélations (axes 1 et 3)"
+#|   - "Projection des individus sur le premier plan factoriel"
+#|   - "Projection des individus sur le second plan factoriel"
+#| layout: [[30, 35, 35], [50, 50]]
+#| fig-width: 6
+#| fig-height: 5.5
+
+library(FactoMineR)
+library(factoextra)
+library(ggplot2)
+
 respca <- PCA(dataset, quali.sup = c(2, 10, 11, 12), graph = FALSE)
-knitr::kable(round(respca$eig[, 2, drop = FALSE], 2), col.names = "Variance (%)")
-fviz_pca_var(respca, axes = c(1, 2), repel = TRUE)
-fviz_pca_var(respca, axes = c(2, 3), repel = TRUE)
-fviz_pca_ind(respca, axes = c(1, 2), label = "none",habillage = c(2, 12), geom = "point") + 
+
+fviz_eig(respca, addlabels = TRUE, ylim = c(0, 60), main = "") +
+  labs(x = "Composantes principales", y = "Something") +
+  theme_minimal(base_size = 11)
+
+fviz_pca_var(respca, axes = c(1, 2), repel = TRUE)+
+  theme_minimal(base_size = 11) +
   theme(legend.position = "bottom")
-fviz_pca_ind(respca, axes = c(2, 3), label = "none"
-             , habillage = c(2, 12), geom = "point") + 
+
+fviz_pca_var(respca, axes = c(1, 3), repel = TRUE) + 
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+
+fviz_pca_ind(respca, axes = c(1, 2), label = "none", habillage = 12,
+             geom = "point") +
+  # theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+
+fviz_pca_ind(respca, axes = c(2, 3), label = "none", habillage = 12,
+             geom = "point") +
   theme(legend.position = "bottom")
 
 ```
 
-On peut remarquer que les *Setosa* se distinguent des deux autres espèces principalement par la largeur de leur sépales. On peut appuyer ce point à l'aide de la @fig-violin.
+On peut remarquer que la première dimension (termes a verifer) est fortement corrélée à l'âge, le tension sanguine et le Chelosterol LDL alors que la deuxième dimension est fortement corrélée au BMI, la taille, taux de glucose dans le sang et est inversement corrélée au Cholesterol HDL. On peut aussi supposer que le risque de développer une maladie cardiovasculaire est lègerement lié à la première dimension. En effet la majorité de ces individus sont sur le demi plan droit.
+Les résultats de l'ACP ne son pas très convaincants vu que sur tous les plans, les individus forme un amas au centre de la figure avec une distribution presque aléatoire des variables qualitatives. (à reformuler)
 
 ```{r}
 #| echo: false
@@ -260,9 +289,9 @@ On peut remarquer que les *Setosa* se distinguent des deux autres espèces princ
 #| label: fig-violin
 #| fig-cap: "Violin plots de la largeur des sépales pour chaque espèce"
 
-ggplot(iris,aes(x=Species,y=Sepal.Width)) +
-  geom_violin() +
-  geom_dotplot(binaxis='y', stackdir='center', dotsize=0.5)
+# ggplot(iris,aes(x=Species,y=Sepal.Width)) +
+#   geom_violin() +
+#   geom_dotplot(binaxis='y', stackdir='center', dotsize=0.5)
 ```
 
 ## Clustering
