@@ -1,8 +1,8 @@
 ---
-title: "Risque de maladies cardiovasculaires"
+title: "Risque de maladies cardiaques"
 author: 
   - name: "KHALLOUFI Adam"
-  - name: "Peransin Lorène"
+  - name: "PÉRANSIN Lorène"
 date: "`r Sys.Date()`"
 bibliography: exbiblio.bib
 format: 
@@ -37,7 +37,8 @@ library(reshape2)
 # Introduction
 
 Nous introduisons les données après avoir fini:)
-definir RMC pour risque de maladie cardiovasculaire
+
+definir RMC pour risque de maladie cardiaques
 
 Quelques trucs à garder pour la fin
   + ajouter une table des matières avec l'option `toc` 
@@ -60,25 +61,26 @@ Vous pouvez appliquer des options permanentes aux chunks en les ajoutant dans l'
 - Références croisées : 
 Pour citer une Figure, une table, ... dans le texte, il faut préciser l'option `#| label: ` et dans le texte utiliser `@ ...` avec `fig-` pour une figure, `tbl-` pour une table. Un exemple pour chaque est donné dans la suite de ce document. Surtout, ne pas écrire des phrases du type "d'après la figure ci-dessous" !
 
-# Etude du risque de développement de maladies cardiovasculaires
+# Etude du risque de développement de maladies cardiaques
 
 ## Récupération des données 
 
-On va ici utiliser le jeu de données proposé pour le projet qui propose des données de différents patients afin d'analyser le risque de développement de maladies cardiovasculaires.
+On va ici utiliser le jeu de données proposé pour le projet qui donne des données de différents patients afin d'analyser le risque de développement de maladies cardiaques.
 
 ```{r}
 #| echo: false
 #| label: tbl-tabhealth
 #| tbl-cap: "Une vue globale sur le jeu de données"
+#| tbl-pos: H
 
 dataset<-read.table("./Data-Projet-3MIC-2627.txt", header=TRUE, stringsAsFactors = TRUE)
-# dataset$Gender<-as.factor(dataset$Gender)
+
 dataset$Gender <- factor(dataset$Gender, levels = c(0, 1), labels = c("Female", "Male"))
 dataset$Family_History <- factor(dataset$Family_History, levels = c(0, 1), labels = c("No", "Yes"))
 dataset$Heart_Disease_Risk <- factor(dataset$Heart_Disease_Risk, levels = c(0, 1), labels = c("Low", "High"))
 dataset$Physical_Activity_Level <- factor(dataset$Physical_Activity_Level, levels = c(0, 1, 2, 3), labels = c("Zero", "One", "Two", "Three"))
+
 summary(dataset)
-dim(dataset)
 ```
 
 
@@ -87,7 +89,7 @@ dim(dataset)
 (Description du jeu de données au global ici)
 
 
-Les données sont composées de `r nrow(dataset)` individus, de 8 variables quantitatives et de 4 variables qualitatives *Gender*, *Family_History* et *Heart_Disease_Risk*. Dans la suite, nous notons $X$ la matrice composée des variables quantitatives.
+Les données sont composées de `r nrow(dataset)` individus, de 8 variables quantitatives et de 4 variables qualitatives *Gender*, *Family_History*, *Heart_Disease_Risk* et *Physical_Activity_Levels*. Dans la suite, nous notons $X$ la matrice composée des variables quantitatives.
 
 $$
 \textcolor{blue}{\X=\left(X_{ij}\right)_{i\in\{1,\ldots,150\},\ j\in\{1,\ldots,4\}}}.
@@ -176,60 +178,77 @@ Nous nous intéressons maintenant aux 8 variables quantitatives.
 ```{r}
 #| echo: false
 #| message: false
+#| fig-width: 10
+#| fig-height: 5
 g1 <- ggplot(dataset,aes(x=BMI))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
+  ggtitle("")+
   ylab("Density")+xlab("BMI")
 g2 <- ggplot(dataset,aes(x=Age))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Age")
+  ggtitle("")+
+  ylab("")+xlab("Age")
 g3 <- ggplot(dataset,aes(x=Height_cm))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("height")
+  ggtitle("")+
+  ylab("")+xlab("height")
 g4 <- ggplot(dataset,aes(x=Systolic_BP))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Systolic BP")
+  ggtitle("")+
+  ylab("")+xlab("Systolic BP")
 g5 <- ggplot(dataset,aes(x=Diastolic_BP))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Diastolic_BP")
+  ggtitle("")+
+  ylab("")+xlab("Diastolic_BP")
 g6 <- ggplot(dataset,aes(x=Cholesterol_LDL))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Cholesterol LDL")
+  ggtitle("")+
+  ylab("")+xlab("Cholesterol LDL")
 g7 <- ggplot(dataset,aes(x=Cholesterol_HDL))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Cholesterol HDL")
+  ggtitle("")+
+  ylab("")+xlab("Cholesterol HDL")
 g8 <- ggplot(dataset,aes(x=Fasting_Blood_Sugar))+
   geom_histogram(bins=15,color="black", fill="white")+
-  ggtitle("Histo. des effectifs")+
-  ylab("Density")+xlab("Fasting Blood Sugar")
+  ggtitle("")+
+  ylab("")+xlab("Fasting Blood Sugar")
 grid.arrange(g1,g2,g3,g4,g5,g6,g7,g8, ncol=4, nrow=2)
 ```
 
+Nous pouvons voir que toutes les varibales variables ressemblent à une distribution normale autour de la moyenne sauf pour ... (euuuuh no idea(maybe systolic-hdl-diastolic), maybe systolic has a normal value that is very common and the rest are outsiders, the same shape as п if you get what I mean, maybe we can use boxplots )
+
+```{r}
+#| echo: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 5
+
+boxplot(dataset[, c("BMI", "Age", "Height_cm", "Systolic_BP", 
+                    "Diastolic_BP", "Cholesterol_LDL", 
+                    "Cholesterol_HDL", "Fasting_Blood_Sugar")], las = 2)
+
+
+```
+EEEH Iddkk we can have a mix
 
 ### Analyse bidimensionelle
 
 #### Qualitatif-qualitatif (à renommer) :
 
 #### Quantitatif-quantitatif (à renommer) :
-
-#### Qualitatif-quantitatif (à renommer) :
+Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles quand cela est pertinant. Commençons d'abord par la matrice de corrélations @fig-corrplot.
 
 ```{r}
 #| echo: false
 #| label: fig-corrplot
-#| fig-cap: "Matrice des corrélations entre les 4 variables quantitatives"
-#| fig-height: 5
-#| fig-width: 5
+#| fig-cap: "Matrice des corrélations entre les variables quantitatives"
+#| fig-height: 4
+#| fig-width: 4
 corrplot(cor(dataset[,-c(2,10,11,12)]), method="ellipse")
 ```
+Nous pouvons déjà avancer que le choleserol LDL et HDL ne sont pas corrélés. La tension artérielle systolique et diastolique sont fortement corrélées entre elles ainsi qu'avec l'âge des individus et le cholesterol LDL. Le cholesterol HDL est quant à lui négativement corrélé à la taille, le BMI (Indice de Masse Corporelle) et du taux de sucre à jeun.
 
-A l'aide de la librairie `FactoMineR`, on met en place une ACP. On représente en @fig-ACP les individus projetés sur le premier plan factoriel, la couleur correspondant à l'espèce ainsi que les corrélations des variables quantitatives initiales avec les deux premières composantes principales. 
+#### Qualitatif-quantitatif (à renommer) :
 
 ### Analyse en composantes principales
 
@@ -249,10 +268,6 @@ Nous faisons maintenant une ACP centrée réduite sur les données vu la dispari
 #| layout: [[30, 35, 35], [50, 50]]
 #| fig-width: 6
 #| fig-height: 5.5
-
-library(FactoMineR)
-library(factoextra)
-library(ggplot2)
 
 respca <- PCA(dataset, quali.sup = c(2, 10, 11, 12), graph = FALSE)
 
