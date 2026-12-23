@@ -18,6 +18,7 @@ execute:
   warning: false
   message: false
   cache: true
+  echo : false
 ---
 
 ```{r} 
@@ -36,9 +37,13 @@ library(reshape2)
 
 # Introduction
 
+ **TO DO** \
 Nous introduisons les données après avoir fini:)
 
 definir RMC pour risque de maladie cardiaques
+
+Reformuler et chercher des synonymes pour constater, remarquer, voir ... parce que il y en a beaucoup dans le rapport :)
+
 
 Quelques trucs à garder pour la fin
   + ajouter une table des matières avec l'option `toc` 
@@ -168,7 +173,7 @@ df <- data.frame(modalité = levels(dataset$Physical_Activity_Level),
                  fréquence_cumulée = cumsum(as.vector(table(dataset$Physical_Activity_Level)))/nrow(dataset) )
 knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Physical Activity Level**")
 ```
-  Physical level activity est une variable ordinale, en effet 0 < 1 < 2 < 3. Elle permet d'ordonner les pratiques physique de chaque individus. Dans le jeu de donnée, nous pouvons remarquer qu'il y a une majorité d'individus ayant une activité physique à 1 (40%) et une petite minorité qui ont une pratique intensive (10%).
+  Physical level activity est une variable ordinale, en effet 0 < 1 < 2 < 3. Elle permet d'ordonner les pratiques physique de chaque individus. Dans le jeu de donnée, nous pouvons remarquer qu'il y a une majorité d'individus ayant une activité physique faible à 1 (40%) et une petite minorité qui ont une pratique intensive à 3 (10%).
 
 
 #### Les 8 variables quantitatives
@@ -212,10 +217,16 @@ g8 <- ggplot(dataset,aes(x=Fasting_Blood_Sugar))+
   geom_histogram(bins=15,color="black", fill="white")+
   ggtitle("")+
   ylab("")+xlab("Fasting Blood Sugar")
-grid.arrange(g1,g2,g3,g4,g5,g6,g7,g8, ncol=4, nrow=2)
+grid.arrange(g2,g4,g5,g7, ncol=4)
 ```
 
-Nous pouvons voir que toutes les varibales variables ressemblent à une distribution normale autour de la moyenne sauf pour ... (euuuuh no idea(maybe systolic-hdl-diastolic), maybe systolic has a normal value that is very common and the rest are outsiders, the same shape as п if you get what I mean, maybe we can use boxplots )
+La variable Age est une variable discrète alors que les 7 autres sont des variables continues. (I guess) Lorsque nous affichons les diagrammes en bâtons de toutes les variables, celles-ci semblent suivre une distribution normale autour de la moyenne sauf, peut-être, pour Systolic_BP, Cholesterol_HDL, Diastolic_BP (et Age ?). \
+
+(maybe systolic has a normal value that is very common and the rest are outsiders, the same shape as п if you get what I mean, maybe we can use boxplots ) \
+
+En traçant les boxplots des variables, nous pouvons répérer les valeurs abhérentes (excluent de l'intervale de l'échantillon) pour chaques variables. Nous constatons ainsi qu'il n'y en a pas pour l'age et le systolic_BP, une seule pour le cholesterol_LDL et deux pour le diastolic_BP. Cela signifie ces variables ... (idk, à voir plus tard). Pour les autres, la figure suivante permet de remarquer qu'elles possèdent beaucoup plus de valeurs abhérentes.
+
+(Maybe we can just print the ones with a lot of outliers)
 
 ```{r}
 #| echo: false
@@ -223,20 +234,41 @@ Nous pouvons voir que toutes les varibales variables ressemblent à une distribu
 #| fig-width: 8
 #| fig-height: 5
 
-boxplot(dataset[, c("BMI", "Age", "Height_cm", "Systolic_BP", 
-                    "Diastolic_BP", "Cholesterol_LDL", 
+boxplot(dataset[, c("BMI", "Height_cm",
                     "Cholesterol_HDL", "Fasting_Blood_Sugar")], las = 2)
 
-
+#v_plus = boxplot(dataset[,c("Height_cm")],las=2)$stats[1]
+#v_moins = boxplot(dataset[,c("Height_cm")],las=2)$stats[5]
 ```
-EEEH Iddkk we can have a mix
+Nous pouvons également constater que les valeurs que prennent les variables sont très disparates. Par exemple, l'intervale de la variable BMI est [17,7;38,2] alors que celui de la variable Height est [140;190,4] (on prend comme bornes les valeurs adjacentes inférieures et supérieures). \
+
+Ainsi, nous pouvons déjà en déduire qu'il faudra réduire le jeu de donnée lors de l'Analyse en Composantes Principales pour éviter que quelques variables ne prennent le pas sur les autres.
 
 ### Analyse bidimensionelle
 
 #### Qualitatif-qualitatif (à renommer) :
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+
+#prop.table(table(dataset$Gender,dataset$Family_History))
+g1 <-ggplot(dataset, aes(x=Family_History,fill=Physical_Activity_Level))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=8),legend.text=element_text(size=7), legend.key.size=unit(0.4,"cm"))+labs(fill="Physical_activity")
+g2 <-ggplot(dataset, aes(x=Physical_Activity_Level,fill=Heart_Disease_Risk))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=9),legend.text=element_text(size=8), legend.key.size=unit(0.4,"cm"))
+g3 <- ggplot(dataset, aes(x=Family_History,fill=Heart_Disease_Risk))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=9), legend.text=element_text(size=8), legend.key.size=unit(0.4,"cm"))
+grid.arrange(g1,g2,g3, ncol=3)
+```
+La variable de genre est représentative (j'ai plus le terme exact de la prof qd tout est pareil). Leurs profil-lignes sont similaires pour les variables antécédents familiaux, risque de maladie cardiaque et niveau d'activité physique. \
+
+Grâce au profil-ligne, nous pouvons constater que le niveau d'activité physique n'était absolument pas lié aux antécédents familiaux. \
+
+Toutefois, nous pouvons remarquer que la pratique physique influe sur le risque de maladie cardiaque. Plus un individus à une activité intense, moins il a de risque de développer une maladie cardiaque. \
+
+Nous pouvons aussi constater que les antécédents familiaux ont un impact sur le risque de maladie cardiaque. Une personne ayant des antécadents familiaux a ainsi plus de chance d'avoir également une maladie cardiaque qu'une personne n'ayant pas d'antécédent familiaux. D'un autre côté, ne pas avoir d'antécédent ne garanti en rien de ne pas contracter de maladie cardiaque.
+
+
 
 #### Quantitatif-quantitatif (à renommer) :
-Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles quand cela est pertinant. Commençons d'abord par la matrice de corrélations @fig-corrplot.
+Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles quand cela est pertinent. Commençons d'abord par la matrice de corrélations @fig-corrplot.
 
 ```{r}
 #| echo: false
@@ -246,7 +278,9 @@ Nous allons ici faire une analyse bidimentionelle des variables quantitatives en
 #| fig-width: 4
 corrplot(cor(dataset[,-c(2,10,11,12)]), method="ellipse")
 ```
-Nous pouvons déjà avancer que le choleserol LDL et HDL ne sont pas corrélés. La tension artérielle systolique et diastolique sont fortement corrélées entre elles ainsi qu'avec l'âge des individus et le cholesterol LDL. Le cholesterol HDL est quant à lui négativement corrélé à la taille, le BMI (Indice de Masse Corporelle) et du taux de sucre à jeun.
+Nous pouvons déjà avancer que la taille, le BMI, le cholesterol HDL et le taux de glycémie à jeun ne sont pas, ou très peu, corrélés avec le systolic BP, le diastolic BP et le cholesterol LDL. De même, l'age, la taille, et le BMI sont assez peu corrélés entre eux. Et enfin, l'age n'est pas corrélé avec le cholesterol LDL et le taux de glycémie à jeun. \
+
+Par contre, la tension artérielle systolique, diastolique, l'âge des individus et le cholesterol LDL sont fortement corrélées positivement entre eux. Le cholesterol HDL est quant à lui négativement corrélé à la taille, le BMI et du taux de glycémie à jeun.
 
 #### Qualitatif-quantitatif (à renommer) :
 
