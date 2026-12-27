@@ -267,7 +267,7 @@ Toutefois, nous pouvons remarquer que la pratique physique influe sur le risque 
 Nous pouvons aussi constater que les antécédents familiaux ont un impact sur le risque de maladie cardiaque. Une personne ayant des antécadents familiaux a ainsi plus de chance d'avoir également une maladie cardiaque qu'une personne n'ayant pas d'antécédent familiaux. D'un autre côté, ne pas avoir d'antécédent ne garantit en rien l'immunité d'une maladie cardiaque.
 
 #### Quantitatif-quantitatif (à renommer) :
-Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles quand cela est pertinent. Commençons d'abord par la matrice de corrélations @fig-corrplot.
+Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles. Commençons d'abord par représenter la matrice de corrélations @fig-corrplot.
 
 ```{r}
 #| echo: false
@@ -283,6 +283,27 @@ Nous pouvons déjà avancer que la taille, le BMI, le cholesterol HDL et le taux
 Par contre, la tension artérielle systolique, diastolique, l'âge des individus et le cholesterol LDL sont fortement corrélées positivement entre eux. Le cholesterol HDL est quant à lui négativement corrélé à la taille, le BMI et du taux de glycémie à jeun.
 
 #### Qualitatif-quantitatif (à renommer) :
+
+Dans cette partir, nous analyserons les liens qui peut avoir entre les variable qualitatives et quantitatives. Nous n'exploiterons pas toutes les paires délibérément mais nous nous focaliserons sur celle qui nous semble être importante.
+
+```{r}
+ggplot(dataset,aes(x=Family_History,y=Fasting_Blood_Sugar))+geom_boxplot()
+```
+
+Ce qu'on peut faire c'est afficher les boxplots pour chaque paires (comme juste au-dessus) qu'on trouve interressante et faire 5/6 lignes d'interpretation.
+
+Combinaison qui me semble pertinente (où les boxplots sont pas au même niveau) :
+- cholesterol HDL - gender
+- heart disease - BMI
+- heart disease - systolic
+- heart disease - diastolic
+- heart disease -  cholesterol LDL
+- heart disease - fasting blood sugar
+- family history - systolic
+
+Est-ce que ce serait interessant d'afficher d'autres combinaison pour prouver que contrairement au beliefs, telle et telle variable n'ont pas de liens ?
+
+
 
 ### Analyse en composantes principales
 
@@ -314,7 +335,7 @@ fviz_eig(respca, addlabels = TRUE, ylim = c(0, 60), main = NULL) +
 :::
 
 ::: {#second-column}
-D'après la @fig-comp, nous pouvons voir qu'étudier le premier plan factoriel seulement n'est pas suffisant car il ne rassemble que 65,4 % de l'inertie. Une observation du second plan factoriel est donc nécessaire.
+D'après la @fig-comp, nous pouvons voir qu'étudier le premier plan factoriel seulement n'est pas suffisant car il ne rassemble que 65,4 % de l'inertie. Une observation du second plan factoriel est donc nécessaire pour apporter 13,1 % d'inertie supplémentaire. Avec 78,5 % d'inertie nous pouvons faire des plus précise et arriver à des conclusions plus cohérente avec le jeu de donnée.  
 :::
 
 ::::
