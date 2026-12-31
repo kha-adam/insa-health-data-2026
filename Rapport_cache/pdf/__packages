@@ -5,3 +5,7 @@ factoextra
 gridExtra
 knitr
 reshape2
+cluster
+mclust
+ggalluvial
+circlize

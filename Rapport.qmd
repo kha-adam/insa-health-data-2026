@@ -31,6 +31,7 @@ library(factoextra)
 library(gridExtra)
 library(knitr)
 library(reshape2)
+library(cluster)
 ```
 
 \vspace{1cm}
@@ -319,8 +320,8 @@ Nous obtenons les résultats suivants:
 #| warning: false
 #| label: fig-comp
 #| fig-cap: "Taux d'inertie des composantes principales"
-#| fig-width: 3.5
-#| fig-height: 2.8
+#| fig-width: 3
+#| fig-height: 2
 
 respca <- PCA(dataset, quali.sup = c(2, 10, 11, 12), graph = FALSE)
 
@@ -393,7 +394,135 @@ Les résultats de l'ACP ne son pas très convaincants vu que sur tous les plans,
 ```
 
 ## Clustering
+Vu que les variables qualitatives n'ont pas permis de définir des groupes bien visibles, nous allons procéder à de la classification non supervisée. Ici nous allons utiliser l'algorithme des K-means et de classification hiérarchique.\
 
+### K-means
+
+### Choix du nombre de Clusters
+
+
+Tout d'abord, nous devons définir le nombre de clusters que nous allons utiliser.
+Ici, la matrice de données choisie est la matrice des individus à variables centrées réduites vu la disparité des variances et des échelles.
+L'utilisation de la matrice de l'ACP n'est pas pertinente vu qu'on ne peut pas en déduire grand chose.
+On pourra se servir de plusieurs methodes notamment l'Inertien interclasse et la silhouette moyenne par nombre de classes, ainsi que blblblba
+```{r}
+#| echo: false
+#| message: false
+#| label: fig-nclust
+#| fig-width: 5
+#| fig-height: 3
+#| fig-subcap: 
+#| - "Inertie interclasse par nombre de classes"
+#| - "Silouhette moyenne par nombre de classe"
+#| - "blabla"
+#| fig-cap: Déterminaison du nombre de cluster avec différentes méthodes
+#| layout: [[1, 1], [1]]
+
+X_scaled <- scale(dataset[, -c(2,10,11,12)], center = TRUE, scale = TRUE)
+D_mat <- daisy(X_scaled, metric = "euclidean")
+
+set.seed(1234)
+Kmax <- 15
+
+reskmeanscl <- matrix(0, nrow = nrow(X_scaled), ncol = Kmax - 1)
+Iintra <- NULL
+Silhou <- NULL
+
+for (k in 2:Kmax) {
+  resaux <- kmeans(X_scaled, centers = k, nstart = 50, iter.max = 100)
+  reskmeanscl[, k - 1] <- resaux$cluster
+  Iintra <- c(Iintra, resaux$tot.withinss)
+  Silhou <- c(Silhou, mean(silhouette(resaux$cluster, D_mat)[, 3]))
+}
+
+df_intra <- data.frame(K = 2:Kmax, Iintra = Iintra)
+ggplot(df_intra, aes(x = K, y = Iintra)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = 2:Kmax) +
+  labs(title = "", x = "", y = expression(I[intra])) +
+  theme_minimal()
+
+df_sil <- data.frame(K = 2:Kmax, Silhouette = Silhou)
+ggplot(df_sil, aes(x = K, y = Silhouette)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = 2:Kmax) +
+  labs(title = "", x = "Nombre de classes", y = "S(K)") +
+  theme_minimal()
+
+# Optimal K from Silhouette
+# K_opt <- which.max(Silhou) + 1
+# cat("K choisi par la Silhouette :", K_opt, "\n")
+
+sil_opt <- silhouette(reskmeanscl[, 3], D_mat)
+fviz_silhouette(sil_opt, print.summary = FALSE) +
+  labs(title = NULL, subtitle = NULL) +
+  theme_minimal()
+
+
+```
+Nous pouvons observer que le coude du graphe d'inertie est à 4 clusters. De même, le nombre de clusters qui maximise la silhouette moyenne est de 4. Cela suggère d'utiliser les K means avec 4 classes. Ce résultat est confirmé par le troisième graph qui montre blblblblbablablabla (i forgot, gotta look it up)
+
+```{r}
+#| echo: false
+#| message: false
+library(FactoMineR)
+library(factoextra)
+
+# 1. Run K-means with your chosen K (replace K_opt with your value)
+set.seed(1234)
+reskmeans <- kmeans(X_scaled, centers = 4, nstart = 50, iter.max = 100)
+
+# Cluster sizes
+table(reskmeans$cluster)
+
+fviz_pca_ind(
+  respca,
+  col.ind = as.factor(reskmeans$cluster),
+  geom = "point",
+  axes = c(1, 2),
+  legend.title = "Cluster"
+) +
+  labs(title = NULL) +
+  theme_minimal()
+```
+```{r}
+library(mclust)     # adjustedRandIndex()
+library(reshape2)   # melt()
+library(ggplot2)
+library(ggalluvial) # geom_alluvium(), geom_stratum()
+library(circlize)   # chordDiagram()
+
+clust <- paste("Cl-K", reskmeans$cluster, sep = "")
+
+# 1. Contingency tables + Adjusted Rand Index (ARI)
+table(reskmeans$cluster, dataset$Heart_Disease_Risk)
+adjustedRandIndex(reskmeans$cluster, dataset$Heart_Disease_Risk)
+
+table(reskmeans$cluster, dataset$Gender)
+adjustedRandIndex(reskmeans$cluster, dataset$Gender)
+
+table(reskmeans$cluster, dataset$Physical_Activity_Level)
+adjustedRandIndex(reskmeans$cluster, dataset$Physical_Activity_Level)
+
+table(reskmeans$cluster, dataset$Family_History)
+adjustedRandIndex(reskmeans$cluster, dataset$Family_History)
+
+# 2. Alluvial diagram (same style as TP4 — good for multi-level variables like Physical_Activity_Level)
+Tab_act <- melt(table(clust, dataset$Physical_Activity_Level))
+ggplot(Tab_act, aes(y = value, axis1 = clust, axis2 = Var2)) +
+  geom_alluvium(aes(fill = clust)) +
+  geom_stratum(width = 1/12) +
+  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
+  theme(legend.position = "none")
+
+# 3. Chord diagram (same style as TP4 — clean for binary variables)
+chordDiagram(table(clust, dataset$Heart_Disease_Risk))
+chordDiagram(table(clust, dataset$Gender))
+chordDiagram(table(clust, dataset$Family_History))
+
+```
 # References
 
 *Cathy Maugis-Rabusseau, 2026, Data Project.*
