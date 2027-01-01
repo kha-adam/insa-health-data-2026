@@ -21,8 +21,8 @@ execute:
   echo : false
 ---
 
+
 ```{r} 
-#| echo: false
 
 library(ggplot2)
 library(corrplot)
@@ -34,47 +34,27 @@ library(reshape2)
 library(cluster)
 ```
 
-\vspace{1cm}
-
-# Introduction
 
  **TODO** xD\
-Nous introduisons les données après avoir fini:)
+Introduire les données après avoir fini et conclure :)
 
 definir RMC pour risque de maladie cardiaques
 
 Reformuler et chercher des synonymes pour constater, remarquer, voir ... parce que il y en a beaucoup dans le rapport :)
 
+\newpage
 
-Quelques trucs à garder pour la fin
-  + ajouter une table des matières avec l'option `toc` 
-  + ajouter des macro Latex dans `header-includes`
-  + ajouter une bibliographie avec `bibliography:`
-  + ...
-- Vous pouvez mettre du code R dans des chunks R et jouer sur les options comme
-  + `#| echo: false` pour ne pas afficher le code dans le rapport
-  + `#| eval: false` pour ne pas l'évaluer dans le rapport
-  + `#| fig-height:` , `#| fig-width:` , ... pour maitriser la taille des figures
-  + `#| fig-cap:` pour mettre une légende aux figures 
-  + `#| message: false` pour ne pas afficher les messages de R
-  + `#| warning: false` pour ne pas afficher les warnings de R
-  + ...
-  
-Vous pouvez appliquer des options permanentes aux chunks en les ajoutant dans l'en-tête dans la partie `execute:`
-  
-- Vous pouvez mettre des formules mathématiques Latex entre `$...$`. On peut aussi utiliser `\begin{equation} .... \end{equation}`, ...
+# Introduction
 
-- Références croisées : 
-Pour citer une Figure, une table, ... dans le texte, il faut préciser l'option `#| label: ` et dans le texte utiliser `@ ...` avec `fig-` pour une figure, `tbl-` pour une table. Un exemple pour chaque est donné dans la suite de ce document. Surtout, ne pas écrire des phrases du type "d'après la figure ci-dessous" !
+Le but de ce projet est d'analyser le risque de développement de maladies cardiaques. Plusieurs variables peuvent influencer ou non ce développement, comme le genre ou encore le taux de sucre rapide. Nous souhaitons savoir si ces variables ont une influence et si oui, à quelle point. Pour cela, nous nous appuyons sur un jeu de donnée généré à l'aide d'heuristiques médicales. 
 
 # Etude du risque de développement de maladies cardiaques
 
 ## Récupération des données 
 
-On va ici utiliser le jeu de données proposé pour le projet qui donne des données de différents patients afin d'analyser le risque de développement de maladies cardiaques.
+Nous allons ici utiliser le jeu de données proposé pour le projet qui donne des données de différents patients afin d'analyser le risque de développement de maladies cardiaques.
 
 ```{r}
-#| echo: false
 #| label: tbl-tabhealth
 #| tbl-cap: "Une vue globale sur le jeu de données"
 #| tbl-pos: H
@@ -86,87 +66,69 @@ dataset$Family_History <- factor(dataset$Family_History, levels = c(0, 1), label
 dataset$Heart_Disease_Risk <- factor(dataset$Heart_Disease_Risk, levels = c(0, 1), labels = c("Low", "High"))
 dataset$Physical_Activity_Level <- factor(dataset$Physical_Activity_Level, levels = c(0, 1, 2, 3), labels = c("Zero", "One", "Two", "Three"))
 
-summary(dataset)
+summary(dataset[c("Age", "Gender","Height_cm", "BMI")])
+summary(dataset[c("Systolic_BP", "Diastolic_BP", "Cholesterol_LDL", "Cholesterol_HDL")])
+summary(dataset[c("Fasting_Blood_Sugar", "Physical_Activity_Level", "Family_History", "Heart_Disease_Risk")])
+
 ```
-
-
-
-
 (Description du jeu de données au global ici)
 
 
-Les données sont composées de `r nrow(dataset)` individus, de 8 variables quantitatives et de 4 variables qualitatives *Gender*, *Family_History*, *Heart_Disease_Risk* et *Physical_Activity_Levels*. Dans la suite, nous notons $X$ la matrice composée des variables quantitatives.
+Les données sont composées de `r nrow(dataset)` individus, de 8 variables quantitatives et de 4 variables qualitatives *Gender*, *Family_History*, *Heart_Disease_Risk* et *Physical_Activity_Levels*.
 
-$$
-\textcolor{blue}{\X=\left(X_{ij}\right)_{i\in\{1,\ldots,150\},\ j\in\{1,\ldots,4\}}}.
-$$
 
 ## Statistiques descriptives
 
-Analysons, dans un premier temps, le jeu de données avec quelques statistiques descriptives. 
+Dans un premier temps, analysons le jeu de données avec quelques statistiques descriptives. 
 
 ### Analyse unidimensionelle
 
+Commençons par effectuer une analyse unidimensionelle, qui nous permet de se représenter comment se comporte les modalités de chaques variables, indépendamment des autres.
+
 #### Les 4 variables qualitatives 
 
-Nous commençons par étudier les variables qualitatives : *Gender*, *Family_history*, *Heart_Disease_Risk* et *Physical_Activity_Level*. 
+Nous commençons par étudier les variables qualitatives : *Gender*, *Family_history*, *Heart_Disease_Risk* et *Physical_Activity_Level*. Grâce aux diagrammes bâtons @fig-quali, nous pouvons voir visuellement la répartition de ces variables au sein du jeu de donnée.
 
 ```{r} 
-#| echo: false
-#| message: false 
 #| fig-cap: "Barplot des variables qualitatives"
 #| label: fig-quali
 #| fig-height: 2
 #| fig-width: 6
 
-g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()
-g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()+ylab("")
-g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()+ylab("")
-g4<-ggplot(dataset,aes(x=Physical_Activity_Level))+ geom_bar()+ylab("")
+g1<-ggplot(dataset,aes(x=Gender))+ geom_bar()+theme(axis.title=element_text(size=7), axis.text=element_text(size=6))
+g2<-ggplot(dataset,aes(x=Family_History))+ geom_bar()+theme(axis.title=element_text(size=7), axis.text=element_text(size=6))
+g3<-ggplot(dataset,aes(x=Heart_Disease_Risk))+ geom_bar()+theme(axis.title=element_text(size=7), axis.text=element_text(size=6))
+g4<-ggplot(dataset,aes(x=Physical_Activity_Level))+ geom_bar()+theme(axis.title=element_text(size=7), axis.text=element_text(size=6))
 grid.arrange(g1,g2,g3,g4, ncol=4)
+
+
+# ggplot(dataset, aes(x=Family_History,fill=Heart_Disease_Risk))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=9), legend.text=element_text(size=8), legend.key.size=unit(0.4,"cm"))
+
 
 ```
 
 
 ```{r}
-#| echo: false
-#| message: false
 
 df <- data.frame(modalité = levels(dataset$Gender),
                  effectif = as.vector(table(dataset$Gender)),
                  fréquence = as.vector(table(dataset$Gender))/nrow(dataset))
 knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Gender**")
 ```
-  Gender est une variable nominale, composée de deux modalités homme et femme. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus homme que femme (53% contre 47%).
+  Le genre est une variable nominale, composée de deux modalités homme et femme. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus homme que femme (53% contre 47%).
 
 
 ```{r}
-#| echo: false
-#| message: false
 
 df <- data.frame(modalité = levels(dataset$Family_History),
                  effectif = as.vector(table(dataset$Family_History)),
                  fréquence = as.vector(table(dataset$Family_History))/nrow(dataset))
 knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Family History**")
 ```
-  Family history est une variable nominale, composée de deux modalités oui et non. Cette variable permet de répondre à la question "L'individus a-t-il des antécédents familiaux de maladies cardiaques ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a beaucoup d'individus ayant des antécédents familiaux (85% contre 15%).
+  L'historique familial est une variable nominale, composée de deux modalités oui et non. Cette variable permet de répondre à la question "L'individus a-t-il des antécédents familiaux de maladies cardiaques ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a beaucoup d'individus ayant des antécédents familiaux (85% contre 15%).
 
 
 ```{r}
-#| echo: false
-#| message: false
-
-df <- data.frame(modalité = levels(dataset$Heart_Disease_Risk),
-                 effectif = as.vector(table(dataset$Heart_Disease_Risk)),
-                 fréquence = as.vector(table(dataset$Heart_Disease_Risk))/nrow(dataset))
-knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Heart Disease Risk**")
-```
-  Heart Disease Risk est une variable nominale, composée de deux modalités faible et élevée. Cette variable permet de répondre à la question "L'individus a-t-il un grand risque d'avoir un accident cardiaque ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus ayant un risque faible (53% contre 47%).
-
-
-```{r}
-#| echo: false
-#| message: false
 
 df <- data.frame(modalité = levels(dataset$Physical_Activity_Level),
                  effectif = as.vector(table(dataset$Physical_Activity_Level)),
@@ -174,16 +136,27 @@ df <- data.frame(modalité = levels(dataset$Physical_Activity_Level),
                  fréquence_cumulée = cumsum(as.vector(table(dataset$Physical_Activity_Level)))/nrow(dataset) )
 knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Physical Activity Level**")
 ```
-  Physical level activity est une variable ordinale, en effet 0 < 1 < 2 < 3. Elle permet d'ordonner les pratiques physique de chaque individus. Dans le jeu de donnée, nous pouvons remarquer qu'il y a une majorité d'individus ayant une activité physique faible à 1 (40%) et une petite minorité qui ont une pratique intensive à 3 (10%).
+  Le niveau d'activité physique est une variable ordinale, en effet 0 < 1 < 2 < 3. Elle permet d'ordonner les pratiques physique de chaques individus. Dans le jeu de donnée, nous pouvons remarquer qu'il y a une majorité d'individus ayant une activité physique faible à 1 (40%) et une petite minorité qui ont une pratique intensive à 3 (10%).
+
+
+```{r}
+
+df <- data.frame(modalité = levels(dataset$Heart_Disease_Risk),
+                 effectif = as.vector(table(dataset$Heart_Disease_Risk)),
+                 fréquence = as.vector(table(dataset$Heart_Disease_Risk))/nrow(dataset))
+knitr::kable(df, digits=2, booktabs=TRUE, caption="**Description de la variable Heart Disease Risk**")
+```
+  Le risque d'accident cardiaque est une variable nominale, composée de deux modalités faible et élevée. Cette variable permet de répondre à la question "L'individus a-t-il un grand risque d'avoir un accident cardiaque ?" pour tout les individus. Nous pouvons constater que, dans le jeu de donnée, il y a un peu plus d'individus ayant un risque faible (53% contre 47%).
+
 
 
 #### Les 8 variables quantitatives
 
-Nous nous intéressons maintenant aux 8 variables quantitatives. 
+Nous nous intéressons maintenant aux 8 variables quantitatives. La variable Age est une variable discrète alors que les 7 autres sont des variables continues. Lorsque nous affichons les histogrammes de toutes les variables, celles-ci semblent suivre une distribution normale autour de la moyenne sauf, peut-être, pour l'age, la pression systolique, la pression diastolique et le cholestérol haute densité, nous avons donc choisi de représenter leurs histogrammes @fig-histogram.
 
 ```{r}
-#| echo: false
-#| message: false
+#| label: fig-histogram
+#| fig-cap: "Histogramme de l'age, la pression systolique, la pression diastolique et le cholestérol HDL"
 #| fig-width: 10
 #| fig-height: 3
 
@@ -219,20 +192,20 @@ g8 <- ggplot(dataset,aes(x=Fasting_Blood_Sugar))+
   geom_histogram(bins=15,color="black", fill="white")+
   ggtitle("")+
   ylab("")+xlab("Fasting Blood Sugar")
+
 grid.arrange(g2,g4,g5,g7, ncol=4)
 ```
 
-La variable Age est une variable discrète alors que les 7 autres sont des variables continues. (I guess) Lorsque nous affichons les diagrammes en bâtons de toutes les variables, celles-ci semblent suivre une distribution normale autour de la moyenne sauf, peut-être, pour Systolic_BP, Cholesterol_HDL, Diastolic_BP (et Age ?). \
 
-En traçant les boxplots des variables, nous pouvons répérer les valeurs abhérentes (excluent de l'intervale de l'échantillon) pour chaques variables. Nous constatons ainsi qu'il n'y en a pas pour l'age et le systolic_BP, une seule pour le cholesterol_LDL et deux pour le diastolic_BP. Cela signifie ces variables ... (idk, à voir plus tard). Pour les autres, la figure suivante permet de remarquer qu'elles possèdent beaucoup plus de valeurs abhérentes.
 
-(Maybe we can just print the ones with a lot of outliers)
+De plus, en traçant les boxplots des variables, nous pouvons répérer les valeurs abhérentes (excluent de l'intervale de l'échantillon) pour chaques variables. Nous constatons ainsi qu'il n'y en a pas pour l'age et le systolic_BP, une seule pour le cholesterol_LDL et deux pour le diastolic_BP. Cela signifie ces variables sont **bien représentées**. Pour les autres, la figure suivante @fig-boxplot permet de remarquer qu'elles possèdent beaucoup plus de valeurs abhérentes.
+
 
 ```{r}
-#| echo: false
-#| message: false
-#| fig-width: 8
-#| fig-height: 8
+#| label: fig-boxplot
+#| fig-cap: "Boxplot de l'IMC, la taille, le cholestérol HDL et le taux de glycémie à jeun"
+#| fig-width: 6
+#| fig-height: 6
 
 boxplot(dataset[, c("BMI", "Height_cm",
                     "Cholesterol_HDL", "Fasting_Blood_Sugar")], las = 2)
@@ -240,18 +213,29 @@ boxplot(dataset[, c("BMI", "Height_cm",
 #v_plus = boxplot(dataset[,c("Height_cm")],las=2)$stats[1]
 #v_moins = boxplot(dataset[,c("Height_cm")],las=2)$stats[5]
 ```
+
 Nous pouvons également constater que les valeurs que prennent les variables sont très disparates. Par exemple, l'intervale de la variable BMI est [17.7,38.2] alors que celui de la variable Height est [140,190.4] (on prend comme bornes les valeurs adjacentes inférieures et supérieures). \
 
-Ainsi, nous pouvons déjà en déduire qu'il faudra réduire le jeu de donnée lors de l'Analyse en Composantes Principales pour éviter que quelques variables ne prennent le pas sur les autres.
+Ainsi, nous pouvons déjà en déduire qu'il faudra réduire le jeu de donnée lors de l'Analyse en Composantes Principales pour éviter que quelques variables ne soient sur-représentée par rapport à d'autres.
+
 
 ### Analyse bidimensionelle
 
-#### Qualitatif-qualitatif (à renommer) :
-```{r}
-#| fig-width: 10
-#| fig-height: 5
+Une fois que nous avons une bonne représentation de chaque variable, il est interressant d'effectuer une analyse bidimensionelle. Cela permet de comparer le lien qui existe entre deux variables, de tout type. Nous pourrons ainsi déterminer s'il existe un lien entre le risque de développer une maladie cardiaux vasculaire et la taille d'un individus.
 
-g1 <-ggplot(dataset, aes(x=Family_History,fill=Physical_Activity_Level))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=8),legend.text=element_text(size=7), legend.key.size=unit(0.4,"cm"))+labs(fill="Physical_activity")
+Pour des soucis de place et de lisibilité, nous faisons le choix de ne pas afficher toutes les combinaisons de variables et de seulement montrer les combinaisons nous semblant judicieuses.
+
+#### Qualitatif-qualitatif (à renommer) :
+
+Nous nous interressons d'abord aux rapports entre deux variables qualitatives. Nous utilisons une représentation profil-ligne @fig-profil pour avoir un visuel plus parlant.
+
+```{r}
+#| label: fig-profil
+#| fig-cap: "Profil-lignes entre les variables qualitatives"
+#| fig-width: 10
+#| fig-height: 4
+
+g1 <-ggplot(dataset, aes(x=Family_History,fill=Physical_Activity_Level))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=8),legend.text=element_text(size=7), legend.key.size=unit(0.2,"cm"))+labs(fill="Physical_activity")
 
 g2 <-ggplot(dataset, aes(x=Physical_Activity_Level,fill=Heart_Disease_Risk))+ geom_bar(position="fill")+theme(legend.position = "bottom", legend.title=element_text(size=9),legend.text=element_text(size=8), legend.key.size=unit(0.4,"cm"))
 
@@ -259,7 +243,7 @@ g3 <- ggplot(dataset, aes(x=Family_History,fill=Heart_Disease_Risk))+ geom_bar(p
 
 grid.arrange(g1,g2,g3, ncol=3)
 ```
-La variable de genre est représentative (j'ai plus le terme exact de la prof qd tout est pareil). Leurs profil-lignes sont similaires pour les variables antécédents familiaux, risque de maladie cardiaque et niveau d'activité physique. \
+La variable de genre est représentative (j'ai plus le terme exact de la prof qd tout est pareil). Leurs profil-lignes sont similaires pour les variables antécédents familiaux, risque de maladie cardiaque et niveau d'activité physique. Ainsi, nous n'afficherons que\
 
 Grâce au profil-ligne, nous pouvons constater que le niveau d'activité physique n'était absolument pas lié aux antécédents familiaux. \
 
@@ -271,7 +255,6 @@ Nous pouvons aussi constater que les antécédents familiaux ont un impact sur l
 Nous allons ici faire une analyse bidimentionelle des variables quantitatives entre elles. Commençons d'abord par représenter la matrice de corrélations @fig-corrplot.
 
 ```{r}
-#| echo: false
 #| label: fig-corrplot
 #| fig-cap: "Matrice des corrélations entre les variables quantitatives"
 #| fig-height: 4
@@ -285,22 +268,58 @@ Par contre, la tension artérielle systolique, diastolique, l'âge des individus
 
 #### Qualitatif-quantitatif (à renommer) :
 
-Dans cette partir, nous analyserons les liens qui peut avoir entre les variable qualitatives et quantitatives. Nous n'exploiterons pas toutes les paires délibérément mais nous nous focaliserons sur celle qui nous semble être importante.
+Dans cette partie, nous analyserons les liens entre les variable qualitatives et quantitatives.
+Combinaison qui me semble pertinente (où les boxplots parallèle ne sont pas au même niveau)
 
 ```{r}
-ggplot(dataset,aes(x=Family_History,y=Fasting_Blood_Sugar))+geom_boxplot()
+#| fig-cap:
+#|   - "Boxplot parallèle entre le genre et le cholestérol haute densité"
+#|   - "Boxplot parallèle entre le risque de maladie et l'IMC"
+#| layout: [[50, 50]]
+#| fig-width: 6
+#| fig-height: 5.5
+
+ggplot(dataset,aes(x=Gender,y=Cholesterol_HDL))+geom_boxplot()
+ggplot(dataset,aes(x=Heart_Disease_Risk,y=BMI))+geom_boxplot()
 ```
 
-Ce qu'on peut faire c'est afficher les boxplots pour chaque paires (comme juste au-dessus) qu'on trouve interressante et faire 5/6 lignes d'interpretation.
 
-Combinaison qui me semble pertinente (où les boxplots sont pas au même niveau) :
-- cholesterol HDL - gender
-- heart disease - BMI
-- heart disease - systolic
-- heart disease - diastolic
-- heart disease -  cholesterol LDL
-- heart disease - fasting blood sugar
-- family history - systolic
+```{r}
+#| fig-pos: H
+#| fig-cap:
+#|   - "Boxplot parallèle entre le risque de maladie et la pression systolique"
+#|   - "Boxplot parallèle entre le risque de maladie et la pression diastolique"
+#| layout: [[50, 50]]
+#| fig-width: 6
+#| fig-height: 5.5
+ggplot(dataset,aes(x=Heart_Disease_Risk,y=Systolic_BP))+geom_boxplot()
+ggplot(dataset,aes(x=Heart_Disease_Risk,y=Diastolic_BP))+geom_boxplot()
+```
+
+
+```{r}
+#| fig-pos: H
+#| fig-cap:
+#|   - "Boxplot parallèle entre le risque de maladie et le cholesterol haute densité"
+#|   - "Boxplot parallèle entre le risque de maladie et le taux de glycémie à jeun"
+#| layout: [[50, 50]]
+#| fig-width: 6
+#| fig-height: 5.5
+ggplot(dataset,aes(x=Heart_Disease_Risk,y=Cholesterol_LDL))+geom_boxplot()
+ggplot(dataset,aes(x=Heart_Disease_Risk,y=Fasting_Blood_Sugar))+geom_boxplot()
+```
+
+
+
+```{r}
+#| fig-pos: H
+#| fig-cap: "Boxplot parallèle entre l'historique familial et la pression systolique"
+#| layout: [[50, 50]]
+#| fig-width: 6
+#| fig-height: 5.5
+ggplot(dataset,aes(x=Family_History,y=Systolic_BP))+geom_boxplot()
+```
+
 
 Est-ce que ce serait interessant d'afficher d'autres combinaison pour prouver que contrairement au beliefs, telle et telle variable n'ont pas de liens ?
 
@@ -315,9 +334,6 @@ Nous obtenons les résultats suivants:
 
 ::: {#first-column}
 ```{r}
-#| echo: false
-#| message: false
-#| warning: false
 #| label: fig-comp
 #| fig-cap: "Taux d'inertie des composantes principales"
 #| fig-width: 3
@@ -343,9 +359,6 @@ D'après la @fig-comp, nous pouvons voir qu'étudier le premier plan factoriel s
 
 
 ```{r}
-#| echo: false
-#| message: false
-#| warning: false
 #| label: fig-ACP2
 #| fig-cap: "Mise en place de l'ACP"
 #| fig-subcap:
@@ -382,9 +395,7 @@ On peut remarquer que la première dimension (termes a verifer) est fortement co
 Les résultats de l'ACP ne son pas très convaincants vu que sur tous les plans, les individus forme un amas au centre de la figure avec une distribution presque aléatoire des variables qualitatives. (à reformuler)
 
 ```{r}
-#| echo: false
 #| fig-height: 3
-#| message: false
 #| label: fig-violin
 #| fig-cap: "Violin plots de la largeur des sépales pour chaque espèce"
 
@@ -404,10 +415,8 @@ Vu que les variables qualitatives n'ont pas permis de définir des groupes bien 
 Tout d'abord, nous devons définir le nombre de clusters que nous allons utiliser.
 Ici, la matrice de données choisie est la matrice des individus à variables centrées réduites vu la disparité des variances et des échelles.
 L'utilisation de la matrice de l'ACP n'est pas pertinente vu qu'on ne peut pas en déduire grand chose.
-On pourra se servir de plusieurs methodes notamment l'Inertien interclasse et la silhouette moyenne par nombre de classes, ainsi que blblblba
+On pourra se servir de plusieurs methodes notamment l'Inertie interclasse et la silhouette moyenne par nombre de classes, ainsi que blblblba
 ```{r}
-#| echo: false
-#| message: false
 #| label: fig-nclust
 #| fig-width: 5
 #| fig-height: 3
@@ -465,8 +474,6 @@ fviz_silhouette(sil_opt, print.summary = FALSE) +
 Nous pouvons observer que le coude du graphe d'inertie est à 4 clusters. De même, le nombre de clusters qui maximise la silhouette moyenne est de 4. Cela suggère d'utiliser les K means avec 4 classes. Ce résultat est confirmé par le troisième graph qui montre blblblblbablablabla (i forgot, gotta look it up)
 
 ```{r}
-#| echo: false
-#| message: false
 library(FactoMineR)
 library(factoextra)
 
@@ -523,6 +530,10 @@ chordDiagram(table(clust, dataset$Gender))
 chordDiagram(table(clust, dataset$Family_History))
 
 ```
+
+# Conclusion
+
+
 # References
 
 *Cathy Maugis-Rabusseau, 2026, Data Project.*
