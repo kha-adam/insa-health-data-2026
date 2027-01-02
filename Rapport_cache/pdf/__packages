@@ -9,3 +9,7 @@ cluster
 mclust
 ggalluvial
 circlize
+MASS
+clusterSim
+viridisLite
+viridis

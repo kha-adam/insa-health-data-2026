@@ -285,7 +285,7 @@ ggplot(dataset,aes(x=Heart_Disease_Risk,y=BMI))+geom_boxplot()
 
 
 ```{r}
-#| fig-pos: H
+#| fig-pos: "H"
 #| fig-cap:
 #|   - "Boxplot parallèle entre le risque de maladie et la pression systolique"
 #|   - "Boxplot parallèle entre le risque de maladie et la pression diastolique"
@@ -298,7 +298,7 @@ ggplot(dataset,aes(x=Heart_Disease_Risk,y=Diastolic_BP))+geom_boxplot()
 
 
 ```{r}
-#| fig-pos: H
+#| fig-pos: "H"
 #| fig-cap:
 #|   - "Boxplot parallèle entre le risque de maladie et le cholesterol haute densité"
 #|   - "Boxplot parallèle entre le risque de maladie et le taux de glycémie à jeun"
@@ -312,7 +312,7 @@ ggplot(dataset,aes(x=Heart_Disease_Risk,y=Fasting_Blood_Sugar))+geom_boxplot()
 
 
 ```{r}
-#| fig-pos: H
+#| fig-pos: "H"
 #| fig-cap: "Boxplot parallèle entre l'historique familial et la pression systolique"
 #| layout: [[50, 50]]
 #| fig-width: 6
@@ -321,7 +321,8 @@ ggplot(dataset,aes(x=Family_History,y=Systolic_BP))+geom_boxplot()
 ```
 
 
-Est-ce que ce serait interessant d'afficher d'autres combinaison pour prouver que contrairement au beliefs, telle et telle variable n'ont pas de liens ?
+Est-ce que ce serait interessant d'afficher d'autres combinaison pour prouver que contrairement au beliefs, telle et telle variable n'ont pas de liens ?\
+Je pense que oui!
 
 
 
@@ -394,22 +395,12 @@ fviz_pca_ind(respca, axes = c(2, 3), label = "none", habillage = 12,
 On peut remarquer que la première dimension (termes a verifer) est fortement corrélée à l'âge, le tension sanguine et le Chelosterol LDL alors que la deuxième dimension est fortement corrélée au BMI, la taille, taux de glucose dans le sang et est inversement corrélée au Cholesterol HDL. On peut aussi supposer que le risque de développer une maladie cardiovasculaire est lègerement lié à la première dimension. En effet la majorité de ces individus sont sur le demi plan droit.
 Les résultats de l'ACP ne son pas très convaincants vu que sur tous les plans, les individus forme un amas au centre de la figure avec une distribution presque aléatoire des variables qualitatives. (à reformuler)
 
-```{r}
-#| fig-height: 3
-#| label: fig-violin
-#| fig-cap: "Violin plots de la largeur des sépales pour chaque espèce"
-
-# ggplot(iris,aes(x=Species,y=Sepal.Width)) +
-#   geom_violin() +
-#   geom_dotplot(binaxis='y', stackdir='center', dotsize=0.5)
-```
-
 ## Clustering
 Vu que les variables qualitatives n'ont pas permis de définir des groupes bien visibles, nous allons procéder à de la classification non supervisée. Ici nous allons utiliser l'algorithme des K-means et de classification hiérarchique.\
 
 ### K-means
 
-### Choix du nombre de Clusters
+#### Choix du nombre de Clusters
 
 
 Tout d'abord, nous devons définir le nombre de clusters que nous allons utiliser.
@@ -474,60 +465,138 @@ fviz_silhouette(sil_opt, print.summary = FALSE) +
 Nous pouvons observer que le coude du graphe d'inertie est à 4 clusters. De même, le nombre de clusters qui maximise la silhouette moyenne est de 4. Cela suggère d'utiliser les K means avec 4 classes. Ce résultat est confirmé par le troisième graph qui montre blblblblbablablabla (i forgot, gotta look it up)
 
 ```{r}
-library(FactoMineR)
-library(factoextra)
-
-# 1. Run K-means with your chosen K (replace K_opt with your value)
 set.seed(1234)
 reskmeans <- kmeans(X_scaled, centers = 4, nstart = 50, iter.max = 100)
 
 # Cluster sizes
 table(reskmeans$cluster)
 
-fviz_pca_ind(
-  respca,
-  col.ind = as.factor(reskmeans$cluster),
-  geom = "point",
-  axes = c(1, 2),
-  legend.title = "Cluster"
-) +
-  labs(title = NULL) +
-  theme_minimal()
+fviz_pca_ind(respca, col.ind = as.factor(reskmeans$cluster), geom = "point", axes = c(1, 2), legend.title = "Cluster") 
 ```
+On peut voir que la classification K-means a fait quatre paquets, chacun sur un quadrant. Nous devons maintenant voir comment ces clusters sont reliés aux variables qualitatives du jeu de donnée.
 ```{r}
-library(mclust)     # adjustedRandIndex()
-library(reshape2)   # melt()
-library(ggplot2)
-library(ggalluvial) # geom_alluvium(), geom_stratum()
-library(circlize)   # chordDiagram()
+#| echo: false
+#| label: fig-ari
+#| fig-cap: "Comparaison des clusters aux variables qualitatives"
+#| fig-subcap:
+#| - "Adjusted Random Index pour chaque variable qualitative"
+#| - "Diagramme de cordes des clusters avec le risque de morbidité"
+#| - "Diagramme de cordes des clusters avec le genre"
+#| layout: [[1],[1,1]]
+library(mclust)    
+library(reshape2) 
+library(ggalluvial)
+library(circlize) 
 
-clust <- paste("Cl-K", reskmeans$cluster, sep = "")
+clust <- paste("Cluster ", reskmeans$cluster, sep = "")
 
-# 1. Contingency tables + Adjusted Rand Index (ARI)
-table(reskmeans$cluster, dataset$Heart_Disease_Risk)
-adjustedRandIndex(reskmeans$cluster, dataset$Heart_Disease_Risk)
+#table(reskmeans$cluster, dataset$Heart_Disease_Risk)
+ariHDR<-adjustedRandIndex(reskmeans$cluster, dataset$Heart_Disease_Risk)
 
-table(reskmeans$cluster, dataset$Gender)
-adjustedRandIndex(reskmeans$cluster, dataset$Gender)
+#table(reskmeans$cluster, dataset$Gender)
+ariG<-adjustedRandIndex(reskmeans$cluster, dataset$Gender)
 
-table(reskmeans$cluster, dataset$Physical_Activity_Level)
-adjustedRandIndex(reskmeans$cluster, dataset$Physical_Activity_Level)
+#table(reskmeans$cluster, dataset$Physical_Activity_Level)
+ariPAL<-adjustedRandIndex(reskmeans$cluster, dataset$Physical_Activity_Level)
 
-table(reskmeans$cluster, dataset$Family_History)
-adjustedRandIndex(reskmeans$cluster, dataset$Family_History)
+#table(reskmeans$cluster, dataset$Family_History)
+ariFH<-adjustedRandIndex(reskmeans$cluster, dataset$Family_History)
 
-# 2. Alluvial diagram (same style as TP4 — good for multi-level variables like Physical_Activity_Level)
-Tab_act <- melt(table(clust, dataset$Physical_Activity_Level))
-ggplot(Tab_act, aes(y = value, axis1 = clust, axis2 = Var2)) +
-  geom_alluvium(aes(fill = clust)) +
-  geom_stratum(width = 1/12) +
-  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
-  theme(legend.position = "none")
+ari_table <- data.frame(
+  Feature = c("Heart_Disease_Risk", "Gender", "Physical_Activity_Level", "Family_History"),
+  ARI = c(ariHDR, ariG, ariPAL, ariFH)
+)
+knitr::kable(ari_table)
 
-# 3. Chord diagram (same style as TP4 — clean for binary variables)
 chordDiagram(table(clust, dataset$Heart_Disease_Risk))
 chordDiagram(table(clust, dataset$Gender))
-chordDiagram(table(clust, dataset$Family_History))
+
+```
+Les variables qualitatives qui ont le plus grand *Adjusted_Random_Index* sont *Gender* et *Heart_Disease_Risk*. Cependant, il reste très faible $< 0.7$ et ne permet de tirer aucune conclusion.
+
+Si l'on regarde les diagrammes de cordes en contrepartie, on peut voir que les individus clusters 3 et 4 sont majoritairement des individus à risque de développer une maladie cardiaque. Alors que les individus du cluster 1 sont des femmes et ceux du cluster 2 des hommes.
+
+### Classification hiérarchique
+
+#### Choix de la distance
+```{r}
+#| echo: false
+#| label: fig-dist-hie
+#| fig-cap: "Dendogrammes en utilisant les différentes distances"
+#| fig-heigh: 3
+#| fig-width: 4
+#| layout: [[1,1],[1,1]]
+library(mclust)
+library(reshape2)
+library(ggalluvial)
+
+
+d <- dist(X_scaled, method = "euclidean")
+
+hclustsingle   <- hclust(d, method = "single")
+hclustcomplete <- hclust(d, method = "complete")
+hclustaverage  <- hclust(d, method = "average")
+hward <- hclust(d, method = "ward.D2")
+
+plot(hclustsingle,   hang = -1, labels = FALSE, main = "Lien single",   xlab = "", sub = "", ylab = "Hauteur")
+plot(hclustcomplete, hang = -1, labels = FALSE, main = "Lien complete", xlab = "", sub = "", ylab = "Hauteur")
+plot(hclustaverage,  hang = -1, labels = FALSE, main = "Lien average",  xlab = "", sub = "", ylab = "Hauteur")
+plot(hward, hang = -1, labels = FALSE, main = "Mesure de Ward", xlab = "", sub = "", ylab = "Hauteur")
+```
+D'après @fig-dist-hie, nous pouvons avec confiance choisir la distance de Ward pour notre classification hiérarchique.
+#### Choix de $K$
+
+```{r}
+#| echo: false
+#| message: false
+#| fig-cap: Indice de Calinski-Harabsz par nombre de classes
+#| label: fig-ch
+library(mclust)
+library(clusterSim)
+library(reshape2)
+library(circlize)
+library(viridis)
+
+CH <- NULL
+Kmax <- 20
+
+for (k in 2:Kmax) {
+  CH <- c(CH, index.G1(X_scaled, cutree(hward, k)))
+}
+
+daux <- data.frame(NbClust = 2:Kmax, CH = CH)
+ggplot(daux, aes(x = NbClust, y = CH)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Nombre de classes", y = "Indice de Calinski-Harabasz") +
+  theme_minimal()
+```
+On peut voir d'après @fig-ch que la rupture se trouve à *4 Classes* également.
+
+```{r}
+
+ClustCH <- cutree(hward, 4)
+table(ClustCH)
+
+hcut <- mean(rev(hward$height)[(4 - 1):4])
+fviz_pca_ind(respca, geom = c("point"), habillage = as.factor(ClustCH)) +
+  labs(title = NULL) +
+  theme_minimal()
+
+# df_viol <- data.frame(X_scaled, Class = as.factor(ClustCH))
+# df_viol <- melt(df_viol, id = "Class")
+# ggplot(df_viol, aes(x = variable, y = value)) +
+#   geom_violin(aes(fill = Class)) +
+#   theme_minimal() +
+#   theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+# 7. Compare CAH vs K-means (TP5 style)
+table(Kmeans = reskmeans$cluster, CAH = ClustCH)
+adjustedRandIndex(reskmeans$cluster, ClustCH)
+
+clust1F <- paste("Kmeans ", reskmeans$cluster, sep = "")
+clust2F <- paste("Hier ", ClustCH, sep = "")
+chordDiagram(table(clust1F, clust2F))
 
 ```
 
